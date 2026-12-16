@@ -11,9 +11,10 @@ import {
   View,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import { useRouter } from 'expo-router';
 import { useAppState } from '../context/AppStateContext';
 import { ApiKeyModal } from '../components/ApiKeyModal';
-import { MAX_MESSAGE_LENGTH } from '../services/messageAnalyzer';
+import { MAX_MESSAGE_LENGTH, analyzeMessage } from '../services/messageAnalyzer';
 import { RewriteResult, rewriteMessage } from '../services/messageRewriter';
 import { COLORS, RADII } from '../theme/tokens';
 
@@ -24,6 +25,7 @@ const EMPTY_SLOT_HINTS = [
 ] as const;
 
 export default function RewriteScreen() {
+  const router = useRouter();
   const { draftMessage, setDraftMessage, chatbotConfig, isOnline } = useAppState();
   const [inputText, setInputText] = useState(draftMessage);
   const [result, setResult] = useState<RewriteResult | null>(null);
@@ -98,7 +100,22 @@ export default function RewriteScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Main teal rounded container matching Figma Rewrite screen */}
+        {!draftMessage.trim() ? (
+          <View style={styles.tealContainer}>
+            <Text style={styles.sectionHeader}>No Message Selected Yet</Text>
+            <Text style={styles.summaryText}>
+              Enter or check a message in the Check tab first to see calm rewrite options here.
+            </Text>
+            <Pressable
+              onPress={() => router.navigate('/')}
+              accessibilityRole="button"
+              style={styles.rewriteBtn}
+            >
+              <Text style={styles.rewriteBtnText}>Go to Check Tab →</Text>
+            </Pressable>
+          </View>
+        ) : (
+        /* Main container matching Figma Rewrite screen */
         <View style={styles.tealContainer}>
           {/* Top section (replaces top [text]) */}
           <View style={styles.topSection}>
@@ -169,10 +186,18 @@ export default function RewriteScreen() {
             {result
               ? result.options.map((opt) => {
                   const isCopied = copiedId === opt.id;
+                  const optScore = analyzeMessage(opt.text);
                   return (
                     <View key={opt.id} style={styles.mintCard}>
                       <View style={styles.mintCardHeader}>
-                        <Text style={styles.toneLabel}>{opt.toneLabel}</Text>
+                        <View style={styles.toneRow}>
+                          <Text style={styles.toneLabel}>{opt.toneLabel}</Text>
+                          <View style={styles.safeBadge}>
+                            <Text style={styles.safeBadgeText}>
+                              {optScore.level} • {optScore.score}%
+                            </Text>
+                          </View>
+                        </View>
                         <Pressable
                           onPress={() => handleCopy(opt.id, opt.text)}
                           accessibilityRole="button"
@@ -213,6 +238,7 @@ export default function RewriteScreen() {
             )}
           </View>
         </View>
+        )}
       </ScrollView>
       <ApiKeyModal visible={apiKeyOpen} onClose={() => setApiKeyOpen(false)} />
     </KeyboardAvoidingView>
@@ -294,7 +320,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   rewriteBtn: {
-    backgroundColor: COLORS.primaryTealButton,
+    backgroundColor: '#FACC15',
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -303,12 +329,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   rewriteBtnPressed: {
-    backgroundColor: COLORS.primaryTealButtonPressed,
+    backgroundColor: '#EAB308',
   },
   rewriteBtnText: {
-    color: '#FFFFFF',
+    color: '#1A0A0A',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   errorText: {
     color: COLORS.errorText,
@@ -332,9 +358,25 @@ const styles = StyleSheet.create({
   toneLabel: {
     fontSize: 12.5,
     fontWeight: '800',
-    color: '#124650',
+    color: '#FACC15',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
+  },
+  toneRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  safeBadge: {
+    backgroundColor: '#DCFCE7',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  safeBadgeText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#15803D',
   },
   copyBtn: {
     backgroundColor: '#FFFFFF',
@@ -356,13 +398,13 @@ const styles = StyleSheet.create({
   rewrittenText: {
     fontSize: 14.5,
     lineHeight: 20,
-    color: '#0D1F23',
+    color: '#FFFFFF',
     fontWeight: '500',
   },
   emptySlotHint: {
     fontSize: 13.5,
     lineHeight: 19,
-    color: '#235045',
+    color: '#FDE68A',
   },
   bottomSummary: {
     paddingTop: 2,
@@ -371,12 +413,12 @@ const styles = StyleSheet.create({
   summaryTitle: {
     fontSize: 13.5,
     fontWeight: '800',
-    color: '#0D2F36',
+    color: '#FACC15',
   },
   summaryText: {
     fontSize: 13,
     lineHeight: 18,
-    color: '#133F47',
+    color: '#FFFFFF',
     fontWeight: '500',
   },
   fallbackNote: {

@@ -120,4 +120,32 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     explanation:
       'Warm, private listening combined with connecting them to a trusted person or trained helpline (like 988) offers real, safe care.',
   },
+  {
+    id: 'q9',
+    topic: 'AI Voice & Deepfake Scams',
+    question:
+      'You get a frantic voice note that sounds like a relative asking for urgent money, but the number is unknown. What should you do?',
+    options: [
+      'Send the money immediately because the voice sounds real.',
+      'Hang up and call your relative directly on their saved trusted number.',
+      'Reply asking for their bank details.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'AI voice cloning can mimic familiar voices from short clips. Always verify by calling back on a known, saved trusted number.',
+  },
+  {
+    id: 'q10',
+    topic: 'Digital Footprint',
+    question:
+      'A stranger in a gaming chat asks for your school name and home neighborhood to "send a free gift." What is the safest response?',
+    options: [
+      'Share your neighborhood but not your street.',
+      'Refuse, block/mute if pressured, and tell a trusted adult.',
+      'Give them your friend’s address instead.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Never share personal location details like your school or neighborhood online. Real friends and safe platforms do not need your address for digital rewards.',
+  },
 ];

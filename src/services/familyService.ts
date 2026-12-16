@@ -41,6 +41,17 @@ export interface SosAlertRecord {
   createdAt: string;
 }
 
+export interface VideoApprovalRecord {
+  id: string;
+  childId: string;
+  childName: string;
+  videoTitle: string;
+  videoSummary: string;
+  riskReason: string;
+  status: 'pending' | 'approved' | 'denied';
+  createdAt: string;
+}
+
 export interface LocationSnapshot {
   status: 'captured' | 'unavailable';
   latitude: number | null;
@@ -463,5 +474,54 @@ export async function acknowledgeSosAlert(alertId: string): Promise<void> {
     .from('sos_alerts')
     .update({ acknowledged: true })
     .eq('id', alertId);
+  if (error) throw error;
+}
+
+export async function requestVideoApproval(params: {
+  childId: string;
+  childName: string;
+  videoTitle: string;
+  videoSummary: string;
+  riskReason: string;
+}): Promise<void> {
+  const { error } = await supabase.from('video_approvals').insert({
+    child_id: params.childId,
+    child_name: params.childName,
+    video_title: params.videoTitle.trim(),
+    video_summary: params.videoSummary.trim(),
+    risk_reason: params.riskReason.trim(),
+  });
+  if (error) throw error;
+}
+
+export async function fetchVideoApprovals(): Promise<VideoApprovalRecord[]> {
+  const { data, error } = await supabase
+    .from('video_approvals')
+    .select('id, child_id, child_name, video_title, video_summary, risk_reason, status, created_at')
+    .order('created_at', { ascending: false })
+    .limit(20);
+
+  if (error) throw error;
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    childId: row.child_id,
+    childName: row.child_name,
+    videoTitle: row.video_title,
+    videoSummary: row.video_summary,
+    riskReason: row.risk_reason,
+    status: row.status,
+    createdAt: row.created_at,
+  }));
+}
+
+export async function resolveVideoApproval(
+  approvalId: string,
+  status: 'approved' | 'denied'
+): Promise<void> {
+  const { error } = await supabase
+    .from('video_approvals')
+    .update({ status })
+    .eq('id', approvalId);
   if (error) throw error;
 }

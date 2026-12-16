@@ -274,13 +274,16 @@ export function TrustedSupportModal({ visible, onClose }: TrustedSupportModalPro
             <View style={styles.helplineBox}>
               <Text style={styles.helplineTitle}>Free Support Resources</Text>
               <Text style={styles.helplineText}>
-                • US & Canada: Call or text <Text style={styles.bold}>988</Text> (Suicide & Crisis Lifeline, 24/7 free & confidential)
+                • India Childline: Call <Text style={styles.bold}>1098</Text> (24/7 child support)
               </Text>
               <Text style={styles.helplineText}>
-                • Crisis Text Line: Text <Text style={styles.bold}>HOME</Text> to <Text style={styles.bold}>741741</Text>
+                • India Cybercrime: Call <Text style={styles.bold}>1930</Text>
               </Text>
               <Text style={styles.helplineText}>
-                • Outside US/Canada or in immediate danger: contact your local emergency number or a trusted adult/professional directly.
+                • India Tele-MANAS (Mental Health): Call <Text style={styles.bold}>14416</Text>
+              </Text>
+              <Text style={styles.helplineText}>
+                • US & Canada: Call or text <Text style={styles.bold}>988</Text> • Crisis Text Line: Text <Text style={styles.bold}>HOME</Text> to <Text style={styles.bold}>741741</Text>
               </Text>
               <Text style={styles.honestyNote}>
                 Note: NEXUS never contacts anyone automatically — tapping an action opens your own device app so you stay in control.
@@ -305,7 +308,9 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     maxHeight: '88%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#5C1C1C',
+    borderWidth: 1.5,
+    borderColor: '#7D2929',
     borderRadius: RADII.cardLarge,
     padding: 18,
   },
@@ -321,7 +326,7 @@ const styles = StyleSheet.create({
     color: COLORS.headerTitle,
   },
   closeBtn: {
-    backgroundColor: '#EEF2F6',
+    backgroundColor: '#421010',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
@@ -401,26 +406,26 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#7D2929',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 14,
-    color: COLORS.textPrimary,
-    backgroundColor: '#F8FAFC',
+    color: '#FFFFFF',
+    backgroundColor: '#421010',
   },
   textArea: {
     minHeight: 74,
     textAlignVertical: 'top',
   },
   saveBtn: {
-    backgroundColor: COLORS.trustedPill,
+    backgroundColor: '#FACC15',
     borderRadius: 999,
     paddingVertical: 10,
     alignItems: 'center',
   },
   saveBtnText: {
-    color: '#0D2F36',
+    color: '#1A0A0A',
     fontSize: 13.5,
     fontWeight: '800',
   },
@@ -429,7 +434,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   templateChip: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#421010',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
@@ -437,7 +442,7 @@ const styles = StyleSheet.create({
   templateChipText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: '#FACC15',
   },
   actionGrid: {
     flexDirection: 'row',
@@ -445,24 +450,24 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   actionBtn: {
-    backgroundColor: COLORS.primaryTealButton,
+    backgroundColor: '#421010',
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 999,
   },
   actionBtnText: {
-    color: '#FFFFFF',
+    color: '#FACC15',
     fontSize: 13,
     fontWeight: '700',
   },
   copyActionBtn: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#421010',
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 999,
   },
   copyActionText: {
-    color: COLORS.textPrimary,
+    color: '#FACC15',
     fontSize: 13,
     fontWeight: '700',
   },

@@ -84,23 +84,21 @@ export function BreathingModal({ visible, onClose }: BreathingModalProps) {
     if (!running || !visible) return;
 
     const timer = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev > 1) return prev - 1;
-
-        setPhaseIdx((currIdx) => {
-          const nextIdx = (currIdx + 1) % phases.length;
-          if (nextIdx === 0) {
-            setCycles((c) => c + 1);
-          }
-          setSecondsLeft(phases[nextIdx].seconds);
-          return nextIdx;
-        });
-        return prev;
-      });
+      setSecondsLeft((prev) => prev - 1);
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [running, visible, phases]);
+  }, [running, visible]);
+
+  useEffect(() => {
+    if (!running || !visible || secondsLeft > 0) return;
+    const nextIdx = (phaseIdx + 1) % phases.length;
+    if (nextIdx === 0) {
+      setCycles((c) => c + 1);
+    }
+    setPhaseIdx(nextIdx);
+    setSecondsLeft(phases[nextIdx].seconds);
+  }, [secondsLeft, running, visible, phaseIdx, phases]);
 
   const switchPattern = (next: PatternKey) => {
     setPattern(next);
@@ -197,7 +195,9 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 400,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#5C1C1C',
+    borderWidth: 1.5,
+    borderColor: '#7D2929',
     borderRadius: RADII.cardLarge,
     padding: 20,
     gap: 14,
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     color: COLORS.headerTitle,
   },
   closeBtn: {
-    backgroundColor: '#EEF2F6',
+    backgroundColor: '#421010',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   closeBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.textSecondary,
+    color: '#FACC15',
   },
   patternSwitch: {
     flexDirection: 'row',
@@ -232,20 +232,20 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderRadius: 12,
-    backgroundColor: '#EEF5F8',
+    backgroundColor: '#421010',
     alignItems: 'center',
   },
   patternBtnActive: {
-    backgroundColor: COLORS.breathingPill,
+    backgroundColor: '#FACC15',
   },
   patternText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textMuted,
+    color: '#FFFFFF',
     textAlign: 'center',
   },
   patternTextActive: {
-    color: '#0D2F36',
+    color: '#1A0A0A',
     fontWeight: '800',
   },
   circleStage: {
@@ -257,21 +257,21 @@ const styles = StyleSheet.create({
     width: 118,
     height: 118,
     borderRadius: 999,
-    backgroundColor: COLORS.breathingPill,
+    backgroundColor: '#421010',
     borderWidth: 3,
-    borderColor: COLORS.primaryTealButton,
+    borderColor: '#FACC15',
     alignItems: 'center',
     justifyContent: 'center',
   },
   phaseLabel: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#0D2F36',
+    color: '#FFFFFF',
   },
   secondsText: {
     fontSize: 22,
     fontWeight: '800',
-    color: COLORS.primaryTealButton,
+    color: '#FACC15',
   },
   instruction: {
     fontSize: 14,
@@ -292,25 +292,25 @@ const styles = StyleSheet.create({
   },
   primaryControl: {
     flex: 1,
-    backgroundColor: COLORS.primaryTealButton,
+    backgroundColor: '#FACC15',
     borderRadius: 999,
     paddingVertical: 12,
     alignItems: 'center',
   },
   primaryControlText: {
-    color: '#FFFFFF',
+    color: '#1A0A0A',
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   secondaryControl: {
-    backgroundColor: '#EEF2F6',
+    backgroundColor: '#421010',
     borderRadius: 999,
     paddingHorizontal: 20,
     paddingVertical: 12,
     alignItems: 'center',
   },
   secondaryControlText: {
-    color: COLORS.textPrimary,
+    color: '#FACC15',
     fontSize: 15,
     fontWeight: '700',
   },

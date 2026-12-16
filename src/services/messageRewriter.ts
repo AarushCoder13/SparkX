@@ -15,10 +15,12 @@ export interface RewriteResult {
 }
 
 const PHRASE_REPLACEMENTS: Array<[RegExp, string]> = [
+  [/\bfuck you\b/gi, 'I am really upset right now'],
   [/\bshut up\b/gi, 'please give me a moment to think'],
   [/\bi hate you\b/gi, 'I am feeling very frustrated with how this went'],
   [/\byou'?re (an? )?(idiot|moron|stupid|dumb|loser|pathetic|useless|jerk)\b/gi, 'this feels really unfair'],
-  [/\b(stupid|idiotic|dumb|pathetic|useless|bullshit)\b/gi, 'unhelpful'],
+  [/\b(stupid|idiotic|dumb|pathetic|useless|bullshit|gadha|bewakoof|bakwas|pagal|murkh|faltu)\b/gi, 'unhelpful'],
+  [/\bchup\b/gi, 'please give me a moment'],
   [/\b(fuck off|go away|get lost)\b/gi, 'I need some space right now'],
   [/\b(fucking|fuck|shit|damn|asshole|bitch|wtf)\b/gi, ''],
   [/\byou always\b/gi, 'it often feels like you'],

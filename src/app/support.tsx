@@ -15,6 +15,7 @@ import { useAppState } from '../context/AppStateContext';
 import { RobotAvatar } from '../components/RobotAvatar';
 import { SpeechBubble } from '../components/SpeechBubble';
 import { BreathingModal } from '../components/BreathingModal';
+import { GroundingModal } from '../components/GroundingModal';
 import { TrustedSupportModal } from '../components/TrustedSupportModal';
 import { ApiKeyModal } from '../components/ApiKeyModal';
 import {
@@ -25,6 +26,12 @@ import {
 import { COLORS, RADII } from '../theme/tokens';
 
 const QUICK_PROMPTS = ['Feeling anxious', 'Got a harsh text', 'Need grounding'];
+const MOOD_OPTIONS = [
+  { label: 'Calm', prompt: 'I am feeling calm right now and just checking in.' },
+  { label: 'Stressed', prompt: 'I feel stressed and could use a quick grounding tip.' },
+  { label: 'Overwhelmed', prompt: 'I feel overwhelmed and anxious right now.' },
+  { label: 'Unsafe', prompt: 'I feel unsafe and need help contacting someone I trust.' },
+];
 
 export default function SupportScreen() {
   const router = useRouter();
@@ -41,6 +48,7 @@ export default function SupportScreen() {
   const [sending, setSending] = useState(false);
 
   const [breathingOpen, setBreathingOpen] = useState(false);
+  const [groundingOpen, setGroundingOpen] = useState(false);
   const [trustedOpen, setTrustedOpen] = useState(false);
   const [apiKeyOpen, setApiKeyOpen] = useState(false);
 
@@ -146,6 +154,19 @@ export default function SupportScreen() {
           <Text style={styles.pillTitle}>Breathing Exercise</Text>
         </Pressable>
 
+        {/* Grounding 5-4-3-2-1 Pill */}
+        <Pressable
+          onPress={() => setGroundingOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel="5-4-3-2-1 Grounding"
+          style={({ pressed }) => [
+            styles.groundingPill,
+            pressed && styles.pillPressed,
+          ]}
+        >
+          <Text style={styles.pillTitle}>5-4-3-2-1 Grounding</Text>
+        </Pressable>
+
         {/* Mint Pill: Talk To Someone I Trust */}
         <Pressable
           onPress={() => setTrustedOpen(true)}
@@ -161,6 +182,19 @@ export default function SupportScreen() {
 
         {/* Bottom Warm Yellow Card (replaces [Text]) — interactive chatbot input & grounding */}
         <View style={styles.yellowCard}>
+          <Text style={styles.yellowHeading}>How are you feeling?</Text>
+          <View style={styles.quickPromptsRow}>
+            {MOOD_OPTIONS.map((mood) => (
+              <Pressable
+                key={mood.label}
+                onPress={() => sendMessage(mood.prompt)}
+                style={styles.moodChip}
+              >
+                <Text style={styles.quickChipText}>{mood.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+
           <Text style={styles.yellowHeading}>Chat with NEXUS Support</Text>
           <View style={styles.quickPromptsRow}>
             {QUICK_PROMPTS.map((prompt) => (
@@ -182,7 +216,7 @@ export default function SupportScreen() {
                 if (statusNote) setStatusNote(null);
               }}
               placeholder="Share what's happening..."
-              placeholderTextColor="#786A3A"
+              placeholderTextColor="#FCA5A5"
               style={styles.chatInput}
               onSubmitEditing={() => sendMessage()}
               returnKeyType="send"
@@ -204,6 +238,7 @@ export default function SupportScreen() {
       </ScrollView>
 
       <BreathingModal visible={breathingOpen} onClose={() => setBreathingOpen(false)} />
+      <GroundingModal visible={groundingOpen} onClose={() => setGroundingOpen(false)} />
       <TrustedSupportModal visible={trustedOpen} onClose={() => setTrustedOpen(false)} />
       <ApiKeyModal visible={apiKeyOpen} onClose={() => setApiKeyOpen(false)} />
     </KeyboardAvoidingView>
@@ -242,7 +277,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   keyChip: {
-    backgroundColor: '#E0ECFA',
+    backgroundColor: '#421010',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
@@ -250,7 +285,7 @@ const styles = StyleSheet.create({
   keyChipText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.headerTitle,
+    color: '#FACC15',
   },
   loadingRow: {
     flexDirection: 'row',
@@ -271,7 +306,7 @@ const styles = StyleSheet.create({
   suggestionBtn: {
     alignSelf: 'flex-start',
     marginTop: 8,
-    backgroundColor: '#E8F4F8',
+    backgroundColor: '#421010',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
@@ -279,12 +314,19 @@ const styles = StyleSheet.create({
   suggestionBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.primaryTealButton,
+    color: '#FACC15',
   },
   breathingPill: {
     backgroundColor: COLORS.breathingPill,
     borderRadius: RADII.buttonPill,
     paddingVertical: 15,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+  },
+  groundingPill: {
+    backgroundColor: '#C2DCFE',
+    borderRadius: RADII.buttonPill,
+    paddingVertical: 14,
     paddingHorizontal: 20,
     alignItems: 'center',
   },
@@ -301,7 +343,7 @@ const styles = StyleSheet.create({
   pillTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#111827',
+    color: '#FACC15',
     letterSpacing: 0.2,
   },
   yellowCard: {
@@ -314,7 +356,7 @@ const styles = StyleSheet.create({
   yellowHeading: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#3F3412',
+    color: '#FACC15',
   },
   quickPromptsRow: {
     flexDirection: 'row',
@@ -322,15 +364,23 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   quickChip: {
-    backgroundColor: 'rgba(255,255,255,0.75)',
+    backgroundColor: '#421010',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
   },
+  moodChip: {
+    backgroundColor: '#421010',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#FACC15',
+  },
   quickChipText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#423610',
+    color: '#FACC15',
   },
   chatInputRow: {
     flexDirection: 'row',
@@ -339,27 +389,27 @@ const styles = StyleSheet.create({
   },
   chatInput: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#421010',
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 9,
     fontSize: 14,
-    color: COLORS.textPrimary,
+    color: '#FFFFFF',
   },
   sendBtn: {
-    backgroundColor: COLORS.primaryTealButton,
+    backgroundColor: '#FACC15',
     borderRadius: 999,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
   sendBtnText: {
-    color: '#FFFFFF',
+    color: '#1A0A0A',
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   statusNote: {
     fontSize: 12,
-    color: '#6B4F10',
+    color: '#FDE68A',
     fontWeight: '600',
   },
 });

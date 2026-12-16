@@ -9,10 +9,12 @@ import {
   LinkedMember,
   SosAlertRecord,
   UserProfile,
+  VideoApprovalRecord,
   ensureProfileExists,
   fetchFamilyTrustedContacts,
   fetchLinkedFamily,
   fetchSosAlerts,
+  fetchVideoApprovals,
 } from '../services/familyService';
 import {
   ChatbotConfig,
@@ -47,6 +49,7 @@ interface AppStateContextValue {
   linkedMembers: LinkedMember[];
   familyTrustedContacts: FamilyTrustedContact[];
   sosAlerts: SosAlertRecord[];
+  videoApprovals: VideoApprovalRecord[];
   familyLoading: boolean;
   refreshFamilyData: (activeSession?: Session | null) => Promise<void>;
 }
@@ -67,6 +70,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [linkedMembers, setLinkedMembers] = useState<LinkedMember[]>([]);
   const [familyTrustedContacts, setFamilyTrustedContacts] = useState<FamilyTrustedContact[]>([]);
   const [sosAlerts, setSosAlerts] = useState<SosAlertRecord[]>([]);
+  const [videoApprovals, setVideoApprovals] = useState<VideoApprovalRecord[]>([]);
   const [familyLoading, setFamilyLoading] = useState(false);
 
   useEffect(() => {
@@ -118,6 +122,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setLinkedMembers([]);
         setFamilyTrustedContacts([]);
         setSosAlerts([]);
+        setVideoApprovals([]);
         return;
       }
 
@@ -137,15 +142,17 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         );
         setUserProfile(profile);
 
-        const [links, contacts, alerts] = await Promise.all([
+        const [links, contacts, alerts, approvals] = await Promise.all([
           fetchLinkedFamily(profile.id, profile.role),
           fetchFamilyTrustedContacts(),
           fetchSosAlerts(),
+          fetchVideoApprovals(),
         ]);
 
         setLinkedMembers(links);
         setFamilyTrustedContacts(contacts);
         setSosAlerts(alerts);
+        setVideoApprovals(approvals);
       } catch {
         // Keep UI usable offline or during transient network failures
       } finally {
@@ -225,6 +232,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         linkedMembers,
         familyTrustedContacts,
         sosAlerts,
+        videoApprovals,
         familyLoading,
         refreshFamilyData,
       }}

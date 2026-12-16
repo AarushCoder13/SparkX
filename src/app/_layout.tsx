@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Tabs, TabList, TabSlot, TabTrigger, TabTriggerSlotProps } from 'expo-router/ui';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -55,6 +55,19 @@ function NexusShell() {
   const { isOnline, userProfile, sosAlerts } = useAppState();
   const [accountOpen, setAccountOpen] = useState(false);
   const [sosOpen, setSosOpen] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    if (!document.querySelector('link[rel="manifest"]')) {
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = '/manifest.json';
+      document.head.appendChild(link);
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  }, []);
 
   const unacknowledgedCount =
     userProfile?.role === 'adult'
@@ -129,7 +142,7 @@ function NexusShell() {
           </TabList>
 
           <View style={styles.slotWrapper}>
-            <TabSlot />
+            <TabSlot style={styles.tabSlot} />
           </View>
         </Tabs>
 
@@ -175,16 +188,14 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     height: '100%',
-    backgroundColor: Platform.OS === 'web' ? '#EEF3F8' : COLORS.background,
+    backgroundColor: Platform.OS === 'web' ? '#2A0B0B' : COLORS.background,
     alignItems: 'center',
-    overflow: 'hidden',
   },
   phoneFrame: {
     flex: 1,
     width: '100%',
     minHeight: 0,
     backgroundColor: COLORS.background,
-    overflow: 'hidden',
   },
   webFrame: {
     maxWidth: 440,
@@ -217,24 +228,30 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   accountBadge: {
-    backgroundColor: '#E0ECFA',
+    backgroundColor: '#421010',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#FACC15',
   },
   accountBadgeText: {
     fontSize: 12,
+    lineHeight: 16,
     fontWeight: '800',
-    color: COLORS.headerTitle,
+    color: '#FACC15',
   },
   sosBadge: {
     backgroundColor: '#DC2626',
     paddingHorizontal: 11,
     paddingVertical: 6,
     borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#FFFFFF',
   },
   sosBadgeText: {
     fontSize: 12,
+    lineHeight: 16,
     fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: 0.4,
@@ -289,7 +306,10 @@ const styles = StyleSheet.create({
   slotWrapper: {
     flex: 1,
     minHeight: 0,
-    overflow: 'hidden',
+  },
+  tabSlot: {
+    flex: 1,
+    minHeight: 0,
   },
   footerWrapper: {
     paddingHorizontal: 16,

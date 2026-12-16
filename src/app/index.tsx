@@ -11,9 +11,11 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as Clipboard from 'expo-clipboard';
 import { useAppState } from '../context/AppStateContext';
-import { RiskMeter } from '../components/RiskMeter';
+import RiskMeter from '../components/RiskMeter';
 import { ApiKeyModal } from '../components/ApiKeyModal';
+import { requestVideoApproval, triggerEmergencySos } from '../services/familyService';
 import {
   MAX_MESSAGE_LENGTH,
   MessageAnalysisResult,
@@ -21,14 +23,32 @@ import {
 } from '../services/messageAnalyzer';
 import { COLORS, RADII } from '../theme/tokens';
 
+const SAMPLE_MESSAGES = [
+  {
+    label: 'Scam / OTP',
+    text: 'URGENT: Your bank account will be locked in 1 hour! Reply with your 6-digit OTP code now.',
+  },
+  {
+    label: 'Harassment',
+    text: 'YOU ARE SO STUPID!! SHUT UP AND NOBODY WANTS YOU HERE!!',
+  },
+  {
+    label: 'Calm Reply',
+    text: 'Hey, I felt a bit overwhelmed earlier. Could we talk about this calmly tomorrow? Thanks.',
+  },
+];
+
 export default function CheckScreen() {
   const router = useRouter();
-  const { draftMessage, setDraftMessage, chatbotConfig, isOnline } = useAppState();
+  const { draftMessage, setDraftMessage, chatbotConfig, isOnline, userProfile, refreshFamilyData } =
+    useAppState();
   const [input, setInput] = useState(draftMessage);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<MessageAnalysisResult | null>(null);
   const [apiKeyOpen, setApiKeyOpen] = useState(false);
+  const [parentNotified, setParentNotified] = useState(false);
+  const [videoAsked, setVideoAsked] = useState(false);
 
   const hasApiKey =
     chatbotConfig.provider !== 'offline' && chatbotConfig.apiKey.trim().length > 0;
@@ -53,6 +73,8 @@ export default function CheckScreen() {
       return;
     }
     setError(null);
+    setParentNotified(false);
+    setVideoAsked(false);
     setLoading(true);
     try {
       const analysis = await analyzeMessageWithAI(trimmed, chatbotConfig, isOnline);
@@ -69,6 +91,13 @@ export default function CheckScreen() {
     setError(null);
   };
 
+  const handlePaste = async () => {
+    const pasted = await Clipboard.getStringAsync();
+    if (pasted && pasted.trim()) {
+      handleChangeText(pasted);
+    }
+  };
+
   const handleGoRewrite = () => {
     setDraftMessage(input.trim());
     router.navigate('/rewrite');
@@ -76,6 +105,31 @@ export default function CheckScreen() {
 
   const handleGoSupport = () => {
     router.navigate('/support');
+  };
+
+  const handleNotifyParent = async () => {
+    if (!userProfile || !result) return;
+    await triggerEmergencySos({
+      senderId: userProfile.id,
+      senderName: userProfile.displayName,
+      message: `Safety Alert: ${result.level} (${result.score}/100) detected during message check.`,
+      isOnline,
+    });
+    setParentNotified(true);
+    await refreshFamilyData();
+  };
+
+  const handleAskParentVideo = async () => {
+    if (!userProfile || !result) return;
+    await requestVideoApproval({
+      childId: userProfile.id,
+      childName: userProfile.displayName,
+      videoTitle: input.trim().slice(0, 60) || 'Flagged Video',
+      videoSummary: result.summary,
+      riskReason: `${result.level} (${result.score}/100)`,
+    });
+    setVideoAsked(true);
+    await refreshFamilyData();
   };
 
   return (
@@ -95,7 +149,7 @@ export default function CheckScreen() {
             value={input}
             onChangeText={handleChangeText}
             placeholder="Paste or type a message you received or plan to send..."
-            placeholderTextColor="#6B7280"
+            placeholderTextColor="#FCA5A5"
             multiline
             maxLength={MAX_MESSAGE_LENGTH + 50}
             textAlignVertical="top"
@@ -107,6 +161,14 @@ export default function CheckScreen() {
               {input.length}/{MAX_MESSAGE_LENGTH}
             </Text>
             <View style={styles.footerActions}>
+              <Pressable
+                onPress={handlePaste}
+                accessibilityRole="button"
+                accessibilityLabel="Paste message from clipboard"
+                style={styles.clearBtn}
+              >
+                <Text style={styles.clearBtnText}>Paste</Text>
+              </Pressable>
               <Pressable
                 onPress={() => setApiKeyOpen(true)}
                 accessibilityRole="button"
@@ -136,6 +198,21 @@ export default function CheckScreen() {
             <Text style={styles.errorText}>{error}</Text>
           </View>
         )}
+
+        {/* Quick sample chips */}
+        <View style={styles.samplesRow}>
+          <Text style={styles.samplesLabel}>Try:</Text>
+          {SAMPLE_MESSAGES.map((sample) => (
+            <Pressable
+              key={sample.label}
+              onPress={() => handleChangeText(sample.text)}
+              style={styles.sampleChip}
+              accessibilityRole="button"
+            >
+              <Text style={styles.sampleChipText}>{sample.label}</Text>
+            </Pressable>
+          ))}
+        </View>
 
         {/* Primary dark teal Check message pill button */}
         <Pressable
@@ -228,6 +305,31 @@ export default function CheckScreen() {
                   <Text style={styles.supportActionText}>Open Support Tools</Text>
                 </Pressable>
               )}
+
+              {userProfile?.role === 'child' && (result.score >= 70 || result.distressDetected) && (
+                <>
+                  <Pressable
+                    onPress={handleNotifyParent}
+                    disabled={parentNotified}
+                    accessibilityRole="button"
+                    style={styles.parentAlertBtn}
+                  >
+                    <Text style={styles.parentAlertText}>
+                      {parentNotified ? 'Parent Notified ✓' : 'Notify Linked Parent'}
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={handleAskParentVideo}
+                    disabled={videoAsked}
+                    accessibilityRole="button"
+                    style={styles.supportActionBtn}
+                  >
+                    <Text style={styles.supportActionText}>
+                      {videoAsked ? 'Approval Sent ✓' : 'Ask Parent (Video)'}
+                    </Text>
+                  </Pressable>
+                </>
+              )}
             </View>
           </View>
         )}
@@ -280,7 +382,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   keyChip: {
-    backgroundColor: '#E0ECFA',
+    backgroundColor: '#421010',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
@@ -288,18 +390,18 @@ const styles = StyleSheet.create({
   keyChipText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: COLORS.headerTitle,
+    color: '#FACC15',
   },
   clearBtn: {
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#421010',
   },
   clearBtnText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: '#FACC15',
   },
   errorBanner: {
     backgroundColor: COLORS.errorBg,
@@ -323,16 +425,16 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primaryTealButtonPressed,
   },
   checkButtonText: {
-    color: '#FFFFFF',
+    color: '#FACC15',
     fontSize: 16,
     fontWeight: '700',
   },
   resultCard: {
-    backgroundColor: '#F4F9FB',
+    backgroundColor: '#5C1C1C',
     borderRadius: RADII.cardMedium,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#D2E5EC',
+    borderColor: '#7D2929',
     gap: 8,
   },
   resultHeaderRow: {
@@ -347,7 +449,7 @@ const styles = StyleSheet.create({
     color: COLORS.headerTitle,
   },
   modeTag: {
-    backgroundColor: '#E0ECFA',
+    backgroundColor: '#421010',
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 999,
@@ -355,7 +457,7 @@ const styles = StyleSheet.create({
   modeTagText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: COLORS.headerTitle,
+    color: '#FACC15',
   },
   resultSummary: {
     fontSize: 14.5,
@@ -441,6 +543,39 @@ const styles = StyleSheet.create({
   },
   supportActionText: {
     color: '#0F2D3A',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  samplesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+  },
+  samplesLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.textMuted,
+  },
+  sampleChip: {
+    backgroundColor: '#421010',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  sampleChipText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#FACC15',
+  },
+  parentAlertBtn: {
+    backgroundColor: '#DC2626',
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 999,
+  },
+  parentAlertText: {
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '700',
   },

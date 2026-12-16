@@ -77,6 +77,12 @@ export default function LearnScreen() {
           <Text style={styles.statLine}>
             Quizzes Completed: <Text style={styles.statStrong}>{quizProgress.totalQuizzesCompleted}</Text>
           </Text>
+          <Text style={styles.statLine}>
+            • Pause 60s before replying to angry messages
+          </Text>
+          <Text style={styles.statLine}>
+            • Never share OTPs, PINs, or your location with strangers
+          </Text>
         </View>
 
         <Pressable
@@ -102,7 +108,9 @@ export default function LearnScreen() {
         <Text style={styles.progressText}>
           Question {questionIndex + 1} of {total}
         </Text>
-        <Text style={styles.scoreText}>Score: {score}</Text>
+        <Text style={styles.scoreText}>
+          Score: {score} {quizProgress.bestScore > 0 ? `• Best: ${quizProgress.bestScore}` : ''}
+        </Text>
       </View>
 
       {/* Layered Question Card matching Figma Learn screen */}
@@ -244,7 +252,7 @@ const styles = StyleSheet.create({
     fontSize: 15.5,
     lineHeight: 22,
     fontWeight: '700',
-    color: '#0F2226',
+    color: '#FFFFFF',
   },
   finishScore: {
     fontSize: 28,
@@ -310,7 +318,7 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     lineHeight: 18,
     fontWeight: '700',
-    color: '#17484F',
+    color: '#FFFFFF',
   },
   feedbackCard: {
     borderRadius: RADII.cardMedium,
@@ -334,29 +342,29 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
   },
   statsCard: {
-    backgroundColor: '#F1F7F9',
+    backgroundColor: '#5C1C1C',
     borderRadius: RADII.cardMedium,
     padding: 16,
     gap: 6,
   },
   statLine: {
     fontSize: 14,
-    color: COLORS.textSecondary,
+    color: '#FFFFFF',
   },
   statStrong: {
     fontWeight: '800',
-    color: COLORS.headerTitle,
+    color: '#FACC15',
   },
   nextBtn: {
-    backgroundColor: COLORS.primaryTealButton,
+    backgroundColor: '#FACC15',
     borderRadius: RADII.buttonPill,
     paddingVertical: 12,
     alignItems: 'center',
     marginTop: 4,
   },
   nextBtnText: {
-    color: '#FFFFFF',
+    color: '#1A0A0A',
     fontSize: 14.5,
-    fontWeight: '700',
+    fontWeight: '800',
   },
 });

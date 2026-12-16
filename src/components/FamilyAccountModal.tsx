@@ -19,6 +19,7 @@ import {
   buildGoogleMapsUrl,
   deleteFamilyTrustedContact,
   linkFamilyByCode,
+  resolveVideoApproval,
   signInFamilyAccount,
   signOutFamilyAccount,
   signUpFamilyAccount,
@@ -38,6 +39,7 @@ export function FamilyAccountModal({ visible, onClose }: FamilyAccountModalProps
     linkedMembers,
     familyTrustedContacts,
     sosAlerts,
+    videoApprovals,
     familyLoading,
     refreshFamilyData,
     isOnline,
@@ -232,6 +234,22 @@ export function FamilyAccountModal({ visible, onClose }: FamilyAccountModalProps
       await refreshFamilyData();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Could not acknowledge alert.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleResolveVideo = async (
+    approvalId: string,
+    status: 'approved' | 'denied'
+  ) => {
+    resetMessages();
+    setBusy(true);
+    try {
+      await resolveVideoApproval(approvalId, status);
+      await refreshFamilyData();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Could not update approval.');
     } finally {
       setBusy(false);
     }
@@ -616,6 +634,46 @@ export function FamilyAccountModal({ visible, onClose }: FamilyAccountModalProps
                     <Text style={styles.mutedHint}>No SOS alerts recorded.</Text>
                   )}
                 </View>
+
+                {/* Video Approval Requests */}
+                <View style={styles.sectionCard}>
+                  <Text style={styles.sectionTitle}>Video Approval Requests</Text>
+                  {videoApprovals.length > 0 ? (
+                    <View style={styles.listStack}>
+                      {videoApprovals.map((v) => (
+                        <View key={v.id} style={styles.contactRow}>
+                          <Text style={styles.alertSender}>
+                            {v.childName}: {v.videoTitle}
+                          </Text>
+                          <Text style={styles.alertMessage}>
+                            About: {v.videoSummary}
+                          </Text>
+                          <Text style={styles.memberMeta}>
+                            Reason: {v.riskReason} • Status: {v.status.toUpperCase()}
+                          </Text>
+                          {userProfile.role === 'adult' && v.status === 'pending' && (
+                            <View style={styles.contactActions}>
+                              <Pressable
+                                onPress={() => handleResolveVideo(v.id, 'approved')}
+                                style={styles.mintChip}
+                              >
+                                <Text style={styles.mintChipText}>Approve</Text>
+                              </Pressable>
+                              <Pressable
+                                onPress={() => handleResolveVideo(v.id, 'denied')}
+                                style={styles.deleteChip}
+                              >
+                                <Text style={styles.deleteChipText}>Deny</Text>
+                              </Pressable>
+                            </View>
+                          )}
+                        </View>
+                      ))}
+                    </View>
+                  ) : (
+                    <Text style={styles.mutedHint}>No video approval requests.</Text>
+                  )}
+                </View>
               </View>
             )}
 
@@ -648,7 +706,9 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     maxHeight: '90%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#5C1C1C',
+    borderWidth: 1.5,
+    borderColor: '#7D2929',
     borderRadius: RADII.cardLarge,
     padding: 18,
   },
@@ -664,7 +724,7 @@ const styles = StyleSheet.create({
     color: COLORS.headerTitle,
   },
   closeBtn: {
-    backgroundColor: '#EEF2F6',
+    backgroundColor: '#421010',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
@@ -738,13 +798,13 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#7D2929',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 14,
-    color: COLORS.textPrimary,
-    backgroundColor: '#F8FAFC',
+    color: '#FFFFFF',
+    backgroundColor: '#421010',
   },
   primaryBtn: {
     backgroundColor: COLORS.primaryTealButton,
